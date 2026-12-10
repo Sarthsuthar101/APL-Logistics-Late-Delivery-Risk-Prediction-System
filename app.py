@@ -130,6 +130,15 @@ st.markdown(
     .pred-box-med { background: linear-gradient(135deg, rgba(120, 53, 15, 0.45), rgba(30, 25, 35, 0.85)); border: 1px solid rgba(245, 158, 11, 0.55); border-radius: 12px; padding: 14px; }
     .pred-box-low { background: linear-gradient(135deg, rgba(6, 78, 59, 0.45), rgba(15, 30, 45, 0.85)); border: 1px solid rgba(16, 185, 129, 0.55); border-radius: 12px; padding: 14px; }
     .apl-footer { border-top: 1px solid rgba(82, 145, 255, 0.2); margin-top: 14px; padding-top: 10px; display: flex; justify-content: space-between; font-size: 0.8rem; color: #8CA6D0; }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 768px) {
+        .apl-header { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
+        .apl-title { font-size: 1.15rem; }
+        .apl-footer { flex-direction: column; gap: 4px; }
+        div[data-testid="stHorizontalBlock"] { flex-direction: column !important; }
+        div[data-testid="column"] { width: 100% !important; flex: 1 1 100% !important; }
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -295,6 +304,10 @@ def _compute_dynamic_imp_and_metrics(
         }
         out_meta = {**metadata, "metrics": {**metadata["metrics"], metadata["best_model"]: live_m}}
     return imp_df, out_meta
+
+
+def _set_view_mode(mode: str) -> None:
+    st.session_state["view_mode"] = mode
 
 
 def _set_active_page(page_name: str) -> None:
@@ -705,6 +718,8 @@ def main() -> None:
         st.session_state["active_page"] = "Dashboard"
     if "live_stream_orders" not in st.session_state:
         st.session_state["live_stream_orders"] = []
+    if "view_mode" not in st.session_state:
+        st.session_state["view_mode"] = "Desktop"
 
     # Fast vectorized risk assignment (100x faster than Python loop on 180k+ rows)
     probs_arr = df["late_delivery_probability"].to_numpy()
@@ -717,6 +732,27 @@ def main() -> None:
     )
 
     with st.sidebar:
+        # Top-Left Device View Switcher (Laptop / Mobile)
+        vm1, vm2 = st.columns(2)
+        with vm1:
+            st.button(
+                "💻 Laptop",
+                key="vm_desktop",
+                use_container_width=True,
+                type="primary" if st.session_state["view_mode"] == "Desktop" else "secondary",
+                on_click=_set_view_mode,
+                args=("Desktop",),
+            )
+        with vm2:
+            st.button(
+                "📱 Mobile",
+                key="vm_mobile",
+                use_container_width=True,
+                type="primary" if st.session_state["view_mode"] == "Mobile" else "secondary",
+                on_click=_set_view_mode,
+                args=("Mobile",),
+            )
+
         # Top APL Logistics Brand + Red Swoosh + Live Analytics Pill
         st.markdown(
             """
@@ -972,6 +1008,29 @@ def main() -> None:
                     <path d="M2,40 Q28,36 55,40 T106,40" fill="none" stroke="#38BDF8" stroke-width="1.5" opacity="0.8"/>
                 </svg>
             </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    if st.session_state.get("view_mode") == "Mobile":
+        st.markdown(
+            """
+            <style>
+            .main .block-container {
+                max-width: 430px !important;
+                margin: 12px auto !important;
+                padding: 16px 14px !important;
+                border: 2px solid rgba(56, 189, 248, 0.45);
+                border-radius: 28px;
+                background: #070F22;
+                box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+            }
+            .apl-header { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
+            .apl-title { font-size: 1.15rem; }
+            .apl-footer { flex-direction: column; gap: 4px; }
+            div[data-testid="stHorizontalBlock"] { flex-direction: column !important; }
+            div[data-testid="column"] { width: 100% !important; flex: 1 1 100% !important; }
+            </style>
             """,
             unsafe_allow_html=True,
         )

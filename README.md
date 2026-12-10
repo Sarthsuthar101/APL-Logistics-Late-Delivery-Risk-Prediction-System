@@ -1,28 +1,27 @@
 # APL Logistics — Late Delivery Risk Prediction System
-#run full project :cd /d D:\UN && python -m streamlit run app.py --server.port 8501
+
 End-to-end Machine Learning & Real-Time Operations Dashboard for predicting late delivery risk **before shipment** in global supply chain operations.
 
 ## Project Structure
 
-```
-d:\UN\
+```text
+D:\UN\
 ├── APL_Logistics.csv              # Supply chain dataset
 ├── requirements.txt               # Python dependencies
-├── train_model.py                 # End-to-end training, evaluation & artifact export
+├── run_project.bat                # One-click local launcher
 ├── app.py                         # Real-time Streamlit Operations Dashboard
+├── .streamlit/
+│   └── config.toml                # Dark-navy UI theme
 ├── src/
 │   ├── __init__.py
+│   ├── data_generator.py          # DataCo-schema fallback generator
 │   ├── preprocessing.py           # Data cleaning, leakage prevention & feature engineering
-│   └── modeling.py                # Logistic Regression, Random Forest, XGBoost & explainability
-├── artifacts/                     # Generated after running train_model.py
-│   ├── best_model.joblib
-│   ├── preprocessor.joblib
-│   ├── model_metrics.json
-│   ├── feature_importance.csv
-│   └── scored_orders.parquet
+│   ├── explainability.py          # Global importance & per-order risk drivers
+│   └── train.py                   # Logistic Regression, Random Forest, XGBoost/GB training
+├── models/                        # Generated model & scored order artifacts
 └── docs/
     ├── research_paper.md          # Full research paper (EDA, methodology, insights)
-    └── executive_summary.md       # Executive summary for leadership & government stakeholders
+    └── executive_summary.md       # Executive summary for leadership & stakeholders
 ```
 
 ## Quick Start
@@ -34,9 +33,8 @@ d:\UN\
 
 2. **Train models & generate artifacts**
    ```bash
-   python train_model.py
+   python -m src.train
    ```
-   This runs preprocessing, feature engineering, trains Logistic Regression (baseline), Random Forest, and XGBoost, evaluates ROC-AUC / Precision / Recall / F1 / Confusion Matrix, selects the best model, and saves artifacts to `artifacts/`.
 
 3. **Launch the real-time Streamlit dashboard**
    ```bash
