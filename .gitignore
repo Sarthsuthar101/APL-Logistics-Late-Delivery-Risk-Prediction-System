@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+models/scored_orders.csv
+models/scored_orders.pkl
+models/best_model.joblib
+models/preprocessor.joblib
+.venv/
+venv/
